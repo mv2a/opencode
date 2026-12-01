@@ -3,7 +3,15 @@ import { SidecarCredentials } from "../service/sidecar-credentials"
 import { addRendererHeaders, hasHeader, upsertHeader } from "./headers"
 import { isRendererUrl } from "./scheme"
 
-const rendererPermissions = new Set(["clipboard-sanitized-write", "notifications"])
+// The local-network permissions let the app reach servers the user added at LAN addresses (Chromium's Local Network
+// Access blocks those requests without them); the app's own servers are on loopback.
+const rendererPermissions = new Set([
+  "clipboard-sanitized-write",
+  "notifications",
+  "local-network-access",
+  "local-network",
+  "loopback-network",
+])
 
 const allowedBySession = new WeakMap<Session, Set<number>>()
 

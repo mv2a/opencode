@@ -138,3 +138,20 @@ test("hands the plugin port only to the app's own document, never to a page the 
   expect(receivesPluginPort(window(""))).toBe(false)
   expect(receivesPluginPort(window(url, true))).toBe(false)
 })
+test("lets the app's own document reach servers on the local network, and nothing else", async () => {
+  const shared = createSession()
+  const window = createWindow(1, shared.session)
+
+  allowRendererPermissions(window.win)
+
+  // A server added at a LAN address (e.g. http://192.168.1.2:4096): Chromium's Local Network Access asks first.
+  expect(await shared.ask(1, "local-network-access")).toBe(true)
+  expect(await shared.ask(1, "local-network")).toBe(true)
+  expect(await shared.ask(1, "loopback-network")).toBe(true)
+  expect(shared.check(1, "local-network-access")).toBe(true)
+  // Never for another window, or for a page that is not the app's own document.
+  expect(await shared.ask(99, "local-network-access")).toBe(false)
+  expect(await shared.ask(1, "local-network-access", { requestingUrl: "https://evil.test/", isMainFrame: true })).toBe(
+    false,
+  )
+})
