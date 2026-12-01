@@ -7,7 +7,12 @@ export const CHANNEL: Channel = raw === "local" || raw === "dev" || raw === "bet
 
 export const VERSION = app.isPackaged ? app.getVersion() : (process.env.OPENCODE_VERSION ?? app.getVersion())
 
-const identity = resolveIdentity(CHANNEL, app.isPackaged)
+// A fork build (OPENCODE_DESKTOP_FORK=1) is its own app beside the official one; it shares the background service and data.
+const fork = import.meta.env.OPENCODE_DESKTOP_FORK === true && app.isPackaged
+
+const identity = fork
+  ? { appName: "OpenCode Fork", appID: "ai.opencode.desktop.fork", appUserModelID: "ai.opencode.desktop.fork" }
+  : resolveIdentity(CHANNEL, app.isPackaged)
 
 export const APP_NAME = identity.appName
 
